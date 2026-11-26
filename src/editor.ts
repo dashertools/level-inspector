@@ -133,7 +133,7 @@ fileInput.addEventListener("change", async (event: Event) => {
 
     try {
         const fileContent = await file.text();
-        const xmlContent = await decode(fileContent);
+        const xmlContent = await decodeBase64GZIP(fileContent);
         const properties = parseGDLevelProperties(xmlContent);
         renderPropertyBoxes(properties, 'properties-container');
     } catch (error) {
@@ -141,27 +141,79 @@ fileInput.addEventListener("change", async (event: Event) => {
     }
 });
 
-async function decode(encodedData: string): Promise<string> {
+// URL-safe Base64 -> Uint8Array
+function decodeBase64(encodedData: string): Uint8Array<ArrayBuffer> {
     // 1. URL-safe Base64 -> Standard Base64
     const standardBase64 = encodedData
         .trim()
         .replace(/-/g, '+')
         .replace(/_/g, '/');
 
-    // 2. Base64 -> Binary Buffer
+    // 2. Base64 -> Uint8Array
     const binaryString = atob(standardBase64);
     const bytes = new Uint8Array(binaryString.length);
     for (let i = 0; i < binaryString.length; i++) {
         bytes[i] = binaryString.charCodeAt(i);
     }
+    return bytes;
+}
 
-    // 3. GZIP Decompress
-    const stream = new Blob([bytes])
-        .stream()
+// Uint8Array -> URL-safe Base64
+function encodeBase64(bytes: Uint8Array<ArrayBuffer>): string {
+    // 1. Uint8Array -> Standard Base64 (chunked to prevent call stack overflow)
+    let binaryString = '';
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+        binaryString += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    const standardBase64 = btoa(binaryString);
+
+    // 2. Standard Base64 -> URL-safe Base64
+    return standardBase64
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_');
+}
+
+// URL-safe Base64 -> Plain UTF-8 Text
+function decodeBase64toText(encodedData: string): string {
+    const bytes = decodeBase64(encodedData);
+    return new TextDecoder().decode(bytes);
+}
+
+// Plain UTF-8 Text -> URL-safe Base64
+function encodeBase64fromText(text: string): string {
+    // 1. UTF-8 String -> Uint8Array
+    const bytes = new TextEncoder().encode(text);
+
+    // 2. Uint8Array -> URL-safe Base64 (reusing your existing function)
+    return encodeBase64(bytes);
+}
+
+// URL-safe Base64 + GZIP -> Plain UTF-8 Text
+async function decodeBase64GZIP(encodedData: string): Promise<string> {
+    // 1. Decode Base64 -> GZIP decompress
+    const stream =
+        new Blob([decodeBase64(encodedData)]).stream()
         .pipeThrough(new DecompressionStream('gzip'));
 
-    // 4. Turn into text
+    // 2. Turn into text
     return await new Response(stream).text();
+}
+
+// Plain UTF-8 Text + GZIP -> URL-safe Base64
+async function encodeBase64GZIP(text: string): Promise<string> {
+
+    // 1. Text -> Uint8Array -> GZIP compress
+    const stream =
+        new Blob([new TextEncoder().encode(text)]).stream()
+        .pipeThrough(new CompressionStream('gzip'));
+
+    // 2. Compressed stream -> Uint8Array
+    const compressedBuffer = await new Response(stream).arrayBuffer();
+    const compressedBytes = new Uint8Array(compressedBuffer);
+
+    // 3. Uint8Array -> URL-safe Base64
+    return encodeBase64(compressedBytes);
 }
 
 function parseGDLevelProperties(xmlString: string): LevelProperty[] {
