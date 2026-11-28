@@ -217,6 +217,86 @@ async function encodeBase64GZIP(text: string): Promise<string> {
 }
 
 function parseGDLevelProperties(xmlString: string): LevelProperty[] {
+function decodeField(id: string) {
+    const field = document.getElementById(id + '.input');
+
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement))
+        return;
+
+    const button = document.getElementById(id + '.button');
+
+    if (!(button instanceof HTMLButtonElement))
+        return;
+
+    button.onmousedown = () => {
+        encodeField(id);
+    }
+
+    button.textContent = "Encode";
+
+    field.value = decodeBase64toText(field.value);
+}
+
+function encodeField(id: string) {
+    const field = document.getElementById(id + '.input');
+
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement))
+        return;
+
+    const button = document.getElementById(id + '.button');
+
+    if (!(button instanceof HTMLButtonElement))
+        return;
+
+    button.onmousedown = () => {
+        decodeField(id);
+    }
+
+    button.textContent = "Decode";
+
+    field.value = encodeBase64fromText(field.value);
+}
+
+async function decodeAndDecompressField(id: string) {
+    const field = document.getElementById(id + '.input');
+
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement))
+        return;
+
+    const button = document.getElementById(id + '.button');
+
+    if (!(button instanceof HTMLButtonElement))
+        return;
+
+    button.onmousedown = () => {
+        encodeAndCompressField(id);
+    }
+
+    button.textContent = "Encode";
+
+    field.value = await decodeBase64GZIP(field.value);
+}
+
+async function encodeAndCompressField(id: string) {
+    const field = document.getElementById(id + '.input');
+
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement))
+        return;
+
+    const button = document.getElementById(id + '.button');
+
+    if (!(button instanceof HTMLButtonElement))
+        return;
+
+    button.onmousedown = () => {
+        decodeAndDecompressField(id);
+    }
+
+    button.textContent = "Decode";
+
+    field.value = await encodeBase64GZIP(field.value);
+}
+
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
     const rootDict = xmlDoc.querySelector('dict');
@@ -275,12 +355,12 @@ function renderPropertyBoxes(properties: LevelProperty[], containerId: string): 
         const title = document.createElement('label');
         title.className = 'property-title';
         title.textContent = prop.label;
-        title.htmlFor = `input-${prop.key}`;
+        title.htmlFor = `${prop.key}.input`;
 
         // Use a <textarea> for massive strings like k4, and <input> for normal values
         const isLongText = prop.value.length > 100 || prop.key === 'k4';
         const input = document.createElement(isLongText ? 'textarea' : 'input');
-        input.id = `input-${prop.key}`;
+        input.id = `${prop.key}.input`;
         input.className = 'property-input';
         input.value = prop.value;
         input.dataset.gdKey = prop.key; // Store key for easy re-saving later
