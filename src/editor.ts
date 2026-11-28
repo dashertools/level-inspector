@@ -382,6 +382,24 @@ function renderPropertyBoxes(properties: LevelProperty[]): void {
 
         box.appendChild(title);
         box.appendChild(input);
+        if (prop.key === 'k3') {
+            const button = document.createElement('button');
+            button.id = `${prop.key}.button`;
+            button.textContent = "Decode";
+            button.onmousedown = () => {
+                decodeField(prop.key);
+            }
+            box.appendChild(button);
+        } else
+        if (prop.key === 'k4' || prop.key === 'k34') {
+            const button = document.createElement('button');
+            button.id = `${prop.key}.button`;
+            button.textContent = "Decode";
+            button.onmousedown = () => {
+                void decodeAndDecompressField(prop.key);
+            }
+            box.appendChild(button);
+        }
         container.appendChild(box);
     }
 

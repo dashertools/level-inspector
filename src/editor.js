@@ -3,7 +3,7 @@ const GD_KEY_LABELS = {
     k1: 'Level ID',
     k2: 'Level Name',
     k3: 'Description (Base64)',
-    k4: 'Level String (Compressed)',
+    k4: 'Level String (Gzipped)',
     k5: 'Creator Name',
     k6: 'Creator User ID',
     k7: 'Level Difficulty',
@@ -317,6 +317,24 @@ function renderPropertyBoxes(properties) {
         }
         box.appendChild(title);
         box.appendChild(input);
+        if (prop.key === 'k3') {
+            const button = document.createElement('button');
+            button.id = `${prop.key}.button`;
+            button.textContent = "Decode";
+            button.onmousedown = () => {
+                decodeField(prop.key);
+            };
+            box.appendChild(button);
+        }
+        else if (prop.key === 'k4' || prop.key === 'k34') {
+            const button = document.createElement('button');
+            button.id = `${prop.key}.button`;
+            button.textContent = "Decode";
+            button.onmousedown = () => {
+                void decodeAndDecompressField(prop.key);
+            };
+            box.appendChild(button);
+        }
         container.appendChild(box);
     }
     showButtons();
