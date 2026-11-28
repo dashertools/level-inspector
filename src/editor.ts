@@ -9,7 +9,7 @@ const GD_KEY_LABELS: Record<string, string> = {
     k1: 'Level ID',
     k2: 'Level Name',
     k3: 'Description (Base64)',
-    k4: 'Level String (Compressed)',
+    k4: 'Level String (Gzipped)',
     k5: 'Creator Name',
     k6: 'Creator User ID',
     k7: 'Level Difficulty',
