@@ -116,6 +116,14 @@ const GD_KEY_LABELS = {
     kI7: 'Editor Layer',
 };
 const fileInput = document.getElementById("fileInput");
+const fileInputDisplay = document.getElementById('fileInputDisplay');
+const container = document.getElementById('properties-container');
+if (fileInput && fileInputDisplay) {
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files?.[0];
+        fileInputDisplay.textContent = file ? file.name : "No file chosen";
+    });
+}
 fileInput.addEventListener("change", async (event) => {
     const target = event.target;
     const file = target.files?.[0];
@@ -124,8 +132,8 @@ fileInput.addEventListener("change", async (event) => {
     try {
         const fileContent = await file.text();
         const xmlContent = await decodeBase64GZIP(fileContent);
-        const properties = parseGDLevelProperties(xmlContent);
-        renderPropertyBoxes(properties, 'properties-container');
+        const properties = parsePropertiesFromXML(xmlContent);
+        renderPropertyBoxes(properties);
     }
     catch (error) {
         console.error("Falied to decode .gdlvl file:", error);
@@ -274,7 +282,7 @@ function parsePropertiesFromXML(xmlString) {
             }
             properties.push({
                 key,
-                label: GD_KEY_LABELS[key] ? `${GD_KEY_LABELS[key]} (${key})` : key,
+                label: GD_KEY_LABELS[key] ? `${key}: ${GD_KEY_LABELS[key]}` : key,
                 value,
                 type: tag,
             });
@@ -283,8 +291,7 @@ function parsePropertiesFromXML(xmlString) {
     }
     return properties;
 }
-function renderPropertyBoxes(properties, containerId) {
-    const container = document.getElementById(containerId);
+function renderPropertyBoxes(properties) {
     if (!container)
         return;
     container.innerHTML = ''; // Clear previous boxes
@@ -296,12 +303,13 @@ function renderPropertyBoxes(properties, containerId) {
         title.textContent = prop.label;
         title.htmlFor = `${prop.key}.input`;
         // Use a <textarea> for massive strings like k4, and <input> for normal values
-        const isLongText = prop.value.length > 100 || prop.key === 'k4';
+        const isLongText = prop.value.length > 100 || prop.key === 'k4' || prop.key === 'k3';
         const input = document.createElement(isLongText ? 'textarea' : 'input');
         input.id = `${prop.key}.input`;
         input.className = 'property-input';
         input.value = prop.value;
         input.dataset.gdKey = prop.key; // Store key for easy re-saving later
+        input.dataset.gdType = prop.type; // Store type for easy re-saving later
         if (isLongText && input instanceof HTMLTextAreaElement) {
             input.rows = 3;
         }
@@ -309,4 +317,56 @@ function renderPropertyBoxes(properties, containerId) {
         box.appendChild(input);
         container.appendChild(box);
     }
+}
+function clearState() {
+    if (!container)
+        return;
+    fileInput.value = ''; // Remove file
+    container.innerHTML = ''; // Clear all boxes
+}
+async function exportLevel() {
+    const propertyBoxes = document.querySelectorAll('#properties-container .property-input');
+    let xml = '<dict>';
+    propertyBoxes.forEach((input) => {
+        switch (input.getAttribute('data-gd-type')) {
+            case 's': // String (e.g., level name, level data)
+                xml += `<k>${input.getAttribute('data-gd-key')}</k><s>${input.value}</s>`;
+                break;
+            case 'i': // Integer (e.g., song ID, revision)
+                xml += `<k>${input.getAttribute('data-gd-key')}</k><i>${input.value}</i>`;
+                break;
+            case 'r': // Real / Float (e.g., audio offset)
+                xml += `<k>${input.getAttribute('data-gd-key')}</k><r>${input.value}</r>`;
+                break;
+            case 'b': // Boolean (checkboxes or 'true'/'false' text)
+                const isTrue = input.type === 'checkbox' ? input.checked : input.value.toLowerCase() === 'true';
+                xml += `<k>${input.getAttribute('data-gd-key')}</k>${isTrue ? '<t/>' : '<f/>'}`;
+                break;
+        }
+    });
+    xml += '</dict>';
+    let levelName;
+    const nameInput = document.getElementById('k2.input');
+    if (nameInput instanceof HTMLInputElement || nameInput instanceof HTMLTextAreaElement) {
+        levelName = nameInput.value;
+    }
+    else {
+        levelName = 'level';
+    }
+    downloadTextFile(await encodeBase64GZIP(xml), levelName + ".gdlvl");
+}
+function downloadTextFile(content, filename) {
+    // Create a Blob containing the text
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    // Generate a temporary local URL pointing to the Blob
+    const url = URL.createObjectURL(blob);
+    // Create a hidden link, set the filename, and click it
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    // Clean up the DOM and release memory
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 }

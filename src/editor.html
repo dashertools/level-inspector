@@ -38,10 +38,52 @@
             border-radius: 4px;
             font-family: monospace;
         }
+
+        #fileInput {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        .blockButton {
+            display: inline-block;
+            padding: 7px 10px;
+            background-color: #ededed;
+            color: #000000;
+            border: 1px solid #767676;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 1rem;
+            line-height: normal;
+            box-sizing: border-box;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .blockButton:hover {
+            background-color: #727272;
+        }
+
+        .blockButton[hidden] {
+            display: none;
+        }
+
+        #fileInputDisplay {
+            margin-left: 10px;
+        }
     </style>
 </head>
 <body class="background">
+    <label for="fileInput" class="blockButton">Choose File</label>
     <input type="file" id="fileInput" accept=".gdlvl">
-    <div id="properties-container" class="grid-container"></div>
+    <span id="fileInputDisplay">No file chosen</span>
+    <div id="properties-container" class="grid-container"></div><br>
+    <button id="exportButton" class="blockButton" onmousedown="exportLevel()" hidden>Export</button>
+    <button id="clearButton" class="blockButton" onmousedown="clearState()" hidden>Clear</button>
 </body>
 </html>
