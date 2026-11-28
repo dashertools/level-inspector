@@ -191,7 +191,6 @@ async function encodeBase64GZIP(text) {
     // 3. Uint8Array -> URL-safe Base64
     return encodeBase64(compressedBytes);
 }
-function parseGDLevelProperties(xmlString) {
 function decodeField(id) {
     const field = document.getElementById(id + '.input');
     if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement))
@@ -244,6 +243,7 @@ async function encodeAndCompressField(id) {
     button.textContent = "Decode";
     field.value = await encodeBase64GZIP(field.value);
 }
+function parsePropertiesFromXML(xmlString) {
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
     const rootDict = xmlDoc.querySelector('dict');

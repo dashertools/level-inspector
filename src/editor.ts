@@ -216,7 +216,6 @@ async function encodeBase64GZIP(text: string): Promise<string> {
     return encodeBase64(compressedBytes);
 }
 
-function parseGDLevelProperties(xmlString: string): LevelProperty[] {
 function decodeField(id: string) {
     const field = document.getElementById(id + '.input');
 
@@ -297,6 +296,7 @@ async function encodeAndCompressField(id: string) {
     field.value = await encodeBase64GZIP(field.value);
 }
 
+function parsePropertiesFromXML(xmlString: string): LevelProperty[] {
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
     const rootDict = xmlDoc.querySelector('dict');
