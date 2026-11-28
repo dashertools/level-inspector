@@ -312,7 +312,8 @@ function renderPropertyBoxes(properties) {
         input.value = prop.value;
         input.dataset.gdKey = prop.key; // Store key for easy re-saving later
         input.dataset.gdType = prop.type; // Store type for easy re-saving later
-        if (isLongText && input instanceof HTMLTextAreaElement) {
+        if (input instanceof HTMLTextAreaElement) {
+            input.style.resize = 'vertical';
             input.rows = 3;
         }
         box.appendChild(title);
