@@ -148,7 +148,7 @@ fileInput.addEventListener("change", async (event: Event) => {
         const properties = parsePropertiesFromXML(xmlContent);
         renderPropertyBoxes(properties);
     } catch (error) {
-        console.error("Falied to decode .gdlvl file:", error);
+        console.error("Failed to decode .gdlvl file:", error);
     }
 });
 
