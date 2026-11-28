@@ -384,12 +384,17 @@ function renderPropertyBoxes(properties: LevelProperty[]): void {
         box.appendChild(input);
         container.appendChild(box);
     }
+
+    showButtons();
 }
 
 function clearState() {
     if (!container) return;
+    if (fileInputDisplay)
+        fileInputDisplay.textContent = "No file chosen"
     fileInput.value = ''; // Remove file
     container.innerHTML = ''; // Clear all boxes
+    hideButtons();
 }
 
 async function exportLevel() {

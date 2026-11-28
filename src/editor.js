@@ -118,6 +118,8 @@ const GD_KEY_LABELS = {
 const fileInput = document.getElementById("fileInput");
 const fileInputDisplay = document.getElementById('fileInputDisplay');
 const container = document.getElementById('properties-container');
+const exportBtn = document.getElementById("exportButton");
+const clearBtn = document.getElementById("clearButton");
 if (fileInput && fileInputDisplay) {
     fileInput.addEventListener("change", () => {
         const file = fileInput.files?.[0];
@@ -136,7 +138,7 @@ fileInput.addEventListener("change", async (event) => {
         renderPropertyBoxes(properties);
     }
     catch (error) {
-        console.error("Falied to decode .gdlvl file:", error);
+        console.error("Failed to decode .gdlvl file:", error);
     }
 });
 // URL-safe Base64 -> Uint8Array
@@ -317,12 +319,16 @@ function renderPropertyBoxes(properties) {
         box.appendChild(input);
         container.appendChild(box);
     }
+    showButtons();
 }
 function clearState() {
     if (!container)
         return;
+    if (fileInputDisplay)
+        fileInputDisplay.textContent = "No file chosen";
     fileInput.value = ''; // Remove file
     container.innerHTML = ''; // Clear all boxes
+    hideButtons();
 }
 async function exportLevel() {
     const propertyBoxes = document.querySelectorAll('#properties-container .property-input');
@@ -369,4 +375,16 @@ function downloadTextFile(content, filename) {
     // Clean up the DOM and release memory
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+}
+function showButtons() {
+    if (!exportBtn || !clearBtn)
+        return;
+    exportBtn.hidden = false;
+    clearBtn.hidden = false;
+}
+function hideButtons() {
+    if (!exportBtn || !clearBtn)
+        return;
+    exportBtn.hidden = true;
+    clearBtn.hidden = true;
 }
