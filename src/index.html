@@ -3,10 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <title>Level Inspector - Dashertools</title>
+    <style>
+        .background {
+            background-color: #BD963E;
+        }
+
+        .blockButton {
+            display: inline-block;
+            padding: 7px 10px;
+            background-color: #ededed;
+            color: #000000;
+            border: 1px solid #767676;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 1rem;
+            line-height: normal;
+            box-sizing: border-box;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .blockButton:hover {
+            background-color: #727272;
+        }
+
+        .blockButton[hidden] {
+            display: none;
+        }
+    </style>
 </head>
-<body>
+<body class="background">
     <h1>Geometry Dash Level Inspector</h1>
     <p>Import, edit, and save your .gdlvl files easily with this UI-based tool!</p>
-    <a href="editor.html"><button>Start Editing!</button></a>
+    <a href="editor.html"><button class="blockButton">Start Editing!</button></a>
 </body>
 </html>
