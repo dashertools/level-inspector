@@ -449,3 +449,15 @@ function downloadTextFile(content: string, filename: string): void {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 }
+
+function showButtons() {
+    if (!exportBtn || !clearBtn) return;
+    exportBtn.hidden = false;
+    clearBtn.hidden = false;
+}
+
+function hideButtons() {
+    if (!exportBtn || !clearBtn) return;
+    exportBtn.hidden = true;
+    clearBtn.hidden = true;
+}
