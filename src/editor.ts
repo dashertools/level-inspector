@@ -419,7 +419,7 @@ function clearState() {
 async function exportLevel() {
     const propertyBoxes = document.querySelectorAll<HTMLInputElement>('#properties-container .property-input');
 
-    let xml: string = '<dict>';
+    let xml: string = '<?xml version="1.0"?><plist version="1.0" gjver="2.0"><dict>';
 
     propertyBoxes.forEach((input) => {
         switch (input.getAttribute('data-gd-type')) {
@@ -427,22 +427,22 @@ async function exportLevel() {
                 xml += `<k>${input.getAttribute('data-gd-key')}</k><s>${input.value}</s>`;
                 break;
 
-            case 'i': // Integer (e.g., song ID, revision)
+            case 'i': // Integer
                 xml += `<k>${input.getAttribute('data-gd-key')}</k><i>${input.value}</i>`;
                 break;
 
-            case 'r': // Real / Float (e.g., audio offset)
+            case 'r': // Real / Float
                 xml += `<k>${input.getAttribute('data-gd-key')}</k><r>${input.value}</r>`;
                 break;
 
-            case 'b': // Boolean (checkboxes or 'true'/'false' text)
+            case 'b': // Boolean
                 const isTrue = input.type === 'checkbox' ? input.checked : input.value.toLowerCase() === 'true';
                 xml += `<k>${input.getAttribute('data-gd-key')}</k>${isTrue ? '<t/>' : '<f/>'}`;
                 break;
         }
     });
 
-    xml += '</dict>';
+    xml += '</dict></plist>';
 
     let levelName;
     const nameInput = document.getElementById('k2.input');
